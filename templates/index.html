@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareerIntel.ai - Predict Placement Readiness & Career Pathing</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for message in messages %}
+          <div class="flash-message">
+            <span>{{ message }}</span>
+            <button class="flash-close">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="app-container">
+    <div class="visual-bg-glow"></div>
+    
+    <header class="navbar">
+      <a href="{{ url_for('home') }}" class="logo-container">
+        <div class="logo-icon">CI</div>
+        <span class="logo-text">CareerIntel.ai</span>
+      </a>
+      <nav class="nav-links">
+        {% if g.user %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary">Sign Up</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    <main class="hero-section" style="padding: 100px 20px; text-align: center;">
+      <h1 class="hero-title" style="font-size: 4rem; line-height: 1.1; margin-bottom: 24px;">
+        Navigate Your Career <br>With <span style="background: linear-gradient(135deg, var(--secondary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">AI Intelligence</span>
+      </h1>
+      <p class="hero-subtitle" style="max-width: 680px; margin: 0 auto 40px auto; font-size: 1.2rem; line-height: 1.8;">
+        Validate your readiness using local Random Forest models, verify gaps with OpenRouter LLM analyzers, browse 70+ detailed roles, and generate custom AI career recommendation pathways.
+      </p>
+
+      <div style="display: flex; gap: 16px; justify-content: center; margin-bottom: 80px;">
+        {% if g.user %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="padding: 16px 36px; font-size: 1.05rem;">Go to Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 16px 36px; font-size: 1.05rem;">Get Verified Profile</a>
+          <a href="{{ url_for('login') }}" class="btn btn-secondary" style="padding: 16px 36px; font-size: 1.05rem;">Sign In</a>
+        {% endif %}
+      </div>
+
+      <div class="feature-cards-grid">
+        <div class="feature-card glass-card">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">📊</div>
+          <h3>Machine Learning Readiness</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">Random Forest classifier maps test scores against target roles to predict placement readiness.</p>
+        </div>
+        
+        <div class="feature-card glass-card">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">🔒</div>
+          <h3>Multi-Factor Security</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">Strict password policies, bcrypt hashing, brute-force locking, and mandatory 2FA passcode login.</p>
+        </div>
+
+        <div class="feature-card glass-card">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">🧭</div>
+          <h3>AI Pathing Engine</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">Calculates Top 5 matching paths from our catalog of 70+ roles using skills, interest, and personality vectors.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

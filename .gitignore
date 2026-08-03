@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-1/
+venv/
+
+# Local runtime data and user uploads
+instance/
+uploads/
+.pytest_cache/
+
+# OS/editor files
+.vscode/
+.idea/
+.DS_Store

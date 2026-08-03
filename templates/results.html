@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Readiness Report - CareerIntel.ai</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for message in messages %}
+          <div class="flash-message">
+            <span>{{ message }}</span>
+            <button class="flash-close">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="app-container" style="max-width: 900px; margin: 40px auto;">
+    <div class="visual-bg-glow"></div>
+    
+    <header class="navbar" style="margin-bottom: 24px;">
+      <div class="logo-container">
+        <a href="{{ url_for('home') }}" style="text-decoration: none; display: flex; align-items: center; gap: 12px;">
+          <div class="logo-icon">CI</div>
+          <div class="logo-text">CareerIntel.ai</div>
+        </a>
+      </div>
+      <nav class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">Dashboard</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-glass); padding-bottom: 20px; margin-bottom: 28px;">
+          <div>
+            <h2 style="font-size: 1.6rem; color: var(--text-bright);">Placement Readiness Report</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Assessed on {{ datetime }} UTC</p>
+          </div>
+          <button onclick="window.print()" class="btn btn-secondary btn-sm">
+            🖨 Print / Save PDF
+          </button>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="analytics-hero" style="margin-bottom: 32px;">
+          <!-- Gauge Card -->
+          <div class="gauge-card" style="background: rgba(5, 7, 18, 0.35); border: 1px solid var(--border-glass); border-radius: 16px; padding: 24px;">
+            <div class="gauge-container" style="width: 220px; height: 220px;">
+              <canvas id="readinessGauge" data-score="{{ readiness_score }}"></canvas>
+              <div class="gauge-text">
+                <div class="gauge-score" style="font-size: 3rem;">{{ readiness_score }}%</div>
+                <div class="gauge-label" style="font-size: 0.75rem;">Placement Prob.</div>
+              </div>
+            </div>
+            <div class="status-badge {% if readiness_label == 'Ready' %}status-ready{% elif readiness_label == 'Needs Improvement' %}status-improvement{% else %}status-critical{% endif %}" style="margin-top: 16px;">
+              {{ readiness_label }}
+            </div>
+          </div>
+
+          <!-- Radar Card -->
+          <div style="background: rgba(5, 7, 18, 0.35); border: 1px solid var(--border-glass); border-radius: 16px; padding: 24px;">
+            <h4 style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; text-align: center;">Assessment Breakdown</h4>
+            <div style="height: 190px; position: relative;">
+              <canvas id="scoresChart" 
+                      data-coding="{{ coding_score }}" 
+                      data-aptitude="{{ aptitude_score }}" 
+                      data-communication="{{ communication_score }}" 
+                      data-projects="{{ project_count }}"
+                      data-skillmatch="{{ skill_match_percentage }}">
+              </canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target role fit -->
+        <h3 style="font-size: 1.15rem; margin-bottom: 12px; border-left: 3px solid var(--secondary); padding-left: 10px; color: var(--text-bright);">
+          Target Pathway Fit
+        </h3>
+        <p style="font-size: 0.9rem; color: var(--text-main); margin-bottom: 24px; line-height: 1.6;">
+          Your profile was assessed for the <strong>{{ target_role }}</strong> pathway. Your resume displays a <strong>{{ skill_match_percentage }}%</strong> match against the core competencies defined for this track.
+        </p>
+
+        <!-- Skills grids -->
+        <div class="skills-comparison-grid" style="margin-bottom: 32px;">
+          <div class="skill-box">
+            <h4 style="color: var(--secondary); font-size: 0.9rem; margin-bottom: 10px;">✓ Resume Skills Extracted</h4>
+            <div class="skill-list">
+              {% if extracted_skills %}
+                {% for skill in extracted_skills %}
+                  <span class="skill-tag present">{{ skill }}</span>
+                {% endfor %}
+              {% else %}
+                <span style="font-size: 0.8rem; color: var(--text-muted);">None found.</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="skill-box">
+            <h4 style="color: #fca5a5; font-size: 0.9rem; margin-bottom: 10px;">⚠ Missing Gaps</h4>
+            <div class="skill-list">
+              {% if missing_skills %}
+                {% for skill in missing_skills %}
+                  <span class="skill-tag missing">{{ skill }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="skill-tag present">Perfect match! No gaps.</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Up-skilling Roadmaps -->
+        <h3 style="font-size: 1.15rem; margin-bottom: 16px; border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text-bright);">
+          Recommended Learning Path
+        </h3>
+        <div class="recommendations-grid" style="display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px;">
+          {% if recommendations %}
+            {% for rec in recommendations %}
+              {% if rec.strip() %}
+                {% set has_link = 'http' in rec %}
+                {% set display_text = rec %}
+                {% set link_url = '' %}
+                {% if has_link %}
+                  {% set parts = rec.split('http') %}
+                  {% set display_text = parts[0].strip() %}
+                  {% set link_url = 'http' + parts[1].strip() %}
+                {% endif %}
+                
+                {% set icon = '📚' %}
+                {% set duration = '3-4 weeks' %}
+                {% if 'python' in rec.lower() or 'coding' in rec.lower() or 'flask' in rec.lower() or 'javascript' in rec.lower() or 'code' in rec.lower() %}
+                  {% set icon = '💻' %}
+                  {% set duration = '4-6 weeks' %}
+                {% elif 'sql' in rec.lower() or 'database' in rec.lower() or 'data' in rec.lower() %}
+                  {% set icon = '📊' %}
+                  {% set duration = '3-4 weeks' %}
+                {% elif 'communication' in rec.lower() or 'interview' in rec.lower() or 'verbal' in rec.lower() %}
+                  {% set icon = '💬' %}
+                  {% set duration = '2 weeks' %}
+                {% elif 'machine learning' in rec.lower() or 'ml' in rec.lower() %}
+                  {% set icon = '🧠' %}
+                  {% set duration = '6-8 weeks' %}
+                {% endif %}
+
+                <div class="recommendation-card" style="margin-bottom: 0; padding: 20px; display: flex; gap: 16px; align-items: center; background: rgba(5,7,18,0.25); border: 1px solid var(--border-glass); border-radius: 16px;">
+                  <div style="font-size: 2rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    {{ icon }}
+                  </div>
+                  <div style="flex: 1;">
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-bright); margin-bottom: 4px;">{{ display_text }}</h4>
+                    <span style="font-size: 0.75rem; color: var(--secondary); font-weight: 600;">⏱ Estimated Duration: {{ duration }}</span>
+                  </div>
+                  {% if has_link %}
+                    <a href="{{ link_url }}" target="_blank" class="btn btn-primary btn-sm" style="padding: 8px 16px; font-size: 0.8rem;">
+                      Start Learning
+                    </a>
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <div class="recommendation-card" style="padding: 20px; text-align: center; color: var(--success); font-weight: 600;">
+              All required baseline competencies are present. Focus on mock interviews.
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Actions panel -->
+        <div style="border-top: 1px solid var(--border-glass); padding-top: 24px; display: flex; justify-content: space-between; align-items: center;">
+          <a href="{{ url_for('analyze') }}" class="btn btn-secondary">Scan New Profile</a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
