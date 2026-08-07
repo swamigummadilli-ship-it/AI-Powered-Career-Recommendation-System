@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register - CareerIntel.ai</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for message in messages %}
+          <div class="flash-message">
+            <span>{{ message }}</span>
+            <button class="flash-close">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="app-container" style="max-width: 520px; margin: 50px auto;">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <a href="{{ url_for('home') }}" class="logo-container" style="display: inline-flex; justify-content: center; gap: 12px;">
+        <div class="logo-icon">CI</div>
+        <span class="logo-text">CareerIntel.ai</span>
+      </a>
+    </div>
+
+    <div class="glass-card">
+      <h2 style="text-align: center; margin-bottom: 12px; font-size: 1.75rem;">Create Account</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; margin-bottom: 24px;">Complete this form to start your career assessment.</p>
+      
+      <form id="registerForm" method="post">
+        <!-- CSRF Protection Token -->
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" name="name" id="name" class="form-control" placeholder="Asha Roy" required>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" name="email" id="email" class="form-control" placeholder="asha@example.com" required autocomplete="email">
+          <span style="font-size: 0.75rem; color: var(--text-muted);">Real email required. Typo domains (e.g. gamil.com) will be rejected.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" name="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="new-password">
+          <!-- Password Policy Guide -->
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px 14px; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+            <strong>Strength Requirements:</strong>
+            <ul style="padding-left: 14px; margin-top: 4px; display: flex; flex-direction: column; gap: 2px;">
+              <li>At least 8 characters in length</li>
+              <li>At least 1 uppercase & 1 lowercase letter</li>
+              <li>At least 1 numerical digit</li>
+              <li>At least 1 special character (!@#$%^& etc.)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 28px;">
+          <label for="target_role">Initial Target Role</label>
+          <select name="target_role" id="target_role" class="form-control" style="background-color: #0b0d1a;">
+            <option value="Software Engineer">Software Engineer</option>
+            <option value="AI Engineer">AI Engineer</option>
+            <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+            <option value="Data Scientist">Data Scientist</option>
+            <option value="Data Analyst">Data Analyst</option>
+            <option value="DevOps Engineer">DevOps Engineer</option>
+            <option value="Mechanical Engineer">Mechanical Engineer</option>
+            <option value="Civil Engineer">Civil Engineer</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Chartered Accountant">Chartered Accountant</option>
+            <option value="Investment Banker">Investment Banker</option>
+            <option value="IAS">IAS</option>
+            <option value="Lawyer">Lawyer</option>
+            <option value="Graphic Designer">Graphic Designer</option>
+            <option value="Journalist">Journalist</option>
+            <option value="Chef">Chef</option>
+          </select>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%; padding: 14px;">Register Account</button>
+      </form>
+
+      <script>
+      document.getElementById('registerForm').addEventListener('submit', function() {
+          const submitBtn = document.getElementById('submitBtn');
+          submitBtn.disabled = true;
+          submitBtn.style.opacity = '0.7';
+          submitBtn.innerHTML = 'Registering Account...';
+      });
+      </script>
+      
+      <div style="margin-top: 24px; text-align: center; font-size: 0.9rem; color: var(--text-muted);">
+        Already registered? <a href="{{ url_for('login') }}" style="color: var(--secondary); text-decoration: none; font-weight: 600;">Sign in here</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

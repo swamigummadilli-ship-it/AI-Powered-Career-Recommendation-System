@@ -70,21 +70,39 @@ Email credentials are optional for local testing; when they are not set, the app
 python app.py
 ```
 
+The compatibility launcher above starts the backend while serving the existing frontend.
+The backend can also be started explicitly with `python -m backend.run`.
+
 Open `http://127.0.0.1:5000` in your browser.
 
 ## Project Structure
 
 ```text
-app.py             Flask application and routes
-auth.py            Authentication, password, and OTP helpers
-config.py          Environment-based configuration
-database.py        SQLite database setup and access helpers
-ml_engine.py       Readiness-prediction model logic
-recommend.py       Career recommendation logic
-templates/         HTML pages
-static/            CSS and JavaScript assets
-tests/             Automated tests
+app.py                 Backward-compatible local launcher
+backend/               Python application, security, database, ML, and integrations
+  app.py               Flask application factory and HTTP routes
+  auth.py              Authentication, password, and OTP helpers
+  config.py            Environment-based configuration
+  database.py          SQLite database setup and access helpers
+  ml_engine.py         Readiness-prediction model logic
+  recommend.py         Career recommendation logic
+  tests/               Automated tests
+frontend/              Presentation layer
+  templates/           HTML page templates
+  static/              CSS and browser JavaScript assets
+instance/              Runtime database, model artifact, and uploads (not versioned)
 ```
+
+## Architecture boundary
+
+The frontend owns page markup, styling, and browser interactions. The backend owns
+application configuration, security, authentication, persistence, ML scoring, PDF parsing,
+and external AI/email integrations. Flask is configured only as the delivery boundary between
+the two folders; no UI files remain inside the backend package.
+
+This split intentionally preserves the current pages, routes, form behaviour, database schema,
+and authentication flow. It provides a safe foundation for a future API/React migration without
+changing the current user experience.
 
 ## Security and Data Notes
 
